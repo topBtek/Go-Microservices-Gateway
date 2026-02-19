@@ -1,0 +1,27 @@
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - DEFAULT
+breaking:
+  use:
+    - FILE
+generate:
+  managed: true
+  go_package_prefix:
+    default: github.com/yourorg/go-microservices-gateway/gen
+  plugins:
+    - plugin: buf.build/protocolbuffers/go
+      out: gen
+      opt:
+        - paths=source_relative
+    - plugin: buf.build/grpc/go
+      out: gen
+      opt:
+        - paths=source_relative
+    - plugin: buf.build/grpc-ecosystem/gateway
+      out: gen
+      opt:
+        - paths=source_relative
+        - generate_unbound_methods=true

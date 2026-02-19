@@ -1,0 +1,39 @@
+# Build stage
+FROM golang:1.23-alpine AS builder
+
+WORKDIR /app
+
+# Install buf and dependencies
+RUN apk add --no-cache git make curl
+RUN go install github.com/bufbuild/buf/cmd/buf@latest
+
+# Copy go mod files
+COPY go.mod go.sum* ./
+COPY go.work go.work.sum* ./
+
+# Copy proto files
+COPY proto/ ./proto/
+
+# Generate proto files
+RUN buf generate
+
+# Copy source code
+COPY . .
+
+# Build gateway
+WORKDIR /app/cmd/gateway
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o gateway .
+
+# Runtime stage
+FROM alpine:latest
+
+RUN apk --no-cache add ca-certificates
+
+WORKDIR /root/
+
+COPY --from=builder /app/cmd/gateway/gateway .
+COPY --from=builder /app/gen ./gen
+
+EXPOSE 8080
+
+CMD ["./gateway"]
