@@ -1,0 +1,40 @@
+# Build stage
+FROM golang:1.23-alpine AS builder
+
+WORKDIR /app
+
+# Install buf
+RUN apk add --no-cache git make curl
+RUN go install github.com/bufbuild/buf/cmd/buf@latest
+
+# Copy root go mod
+COPY go.mod go.sum* ./
+COPY go.work go.work.sum* ./
+
+# Copy proto files
+COPY proto/ ./proto/
+
+# Generate proto files
+RUN buf generate
+
+# Copy service code
+COPY services/product-service/ ./services/product-service/
+COPY pkg/ ./pkg/
+
+# Build service
+WORKDIR /app/services/product-service
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o product-service .
+
+# Runtime stage
+FROM alpine:latest
+
+RUN apk --no-cache add ca-certificates
+
+WORKDIR /root/
+
+COPY --from=builder /app/services/product-service/product-service .
+COPY --from=builder /app/gen ./gen
+
+EXPOSE 50052
+
+CMD ["./product-service"]

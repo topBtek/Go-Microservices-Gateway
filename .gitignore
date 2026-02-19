@@ -1,0 +1,59 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Test binary
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work.sum
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Generated files
+**/gen/
+**/*.pb.go
+**/*_grpc.pb.go
+**/*.pb.gw.go
+**/*.swagger.json
+**/*.swagger.yaml
+
+# Proto generated
+proto/**/*.pb.go
+proto/**/*_grpc.pb.go
+proto/**/*.pb.gw.go
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.dockerignore
+
+# Build artifacts
+/target/
